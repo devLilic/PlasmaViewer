@@ -4,18 +4,42 @@ const expose = vi.fn()
 const invokeRenderer = vi.fn()
 const on = vi.fn()
 const removeListener = vi.fn()
+const getPathForFile = vi.fn()
 
 vi.mock('electron', () => ({
   contextBridge: { exposeInMainWorld: expose },
   ipcRenderer: { invoke: invokeRenderer, on, removeListener },
+  webUtils: { getPathForFile },
 }))
 
 describe('viewer preload API', () => {
   beforeEach(() => {
+    getPathForFile.mockReset()
     expose.mockReset()
     invokeRenderer.mockReset()
     on.mockReset()
     removeListener.mockReset()
+  })
+
+  it('imports dropped files through native file paths', async () => {
+    const { ipcInvokeChannels } = await import('../../../src/shared/ipc/contracts')
+    const { exposeViewerApi } = await import('../../../electron/preload/modules/viewerApi')
+    const file = { name: 'stage.mp4' }
+    getPathForFile.mockReturnValue('C:\\media\\stage.mp4')
+    exposeViewerApi()
+    const api = expose.mock.calls[0][1] as Record<string, (...args: unknown[]) => Promise<unknown>>
+    await api.importDroppedBackgrounds([file])
+    expect(getPathForFile).toHaveBeenCalledWith(file)
+    expect(invokeRenderer).toHaveBeenCalledWith(ipcInvokeChannels.viewerImportDroppedBackgrounds, { filePaths: ['C:\\media\\stage.mp4'] })
+  })
+
+  it('rejects dropped files without a native path', async () => {
+    const { exposeViewerApi } = await import('../../../electron/preload/modules/viewerApi')
+    getPathForFile.mockReturnValue('')
+    exposeViewerApi()
+    const api = expose.mock.calls[0][1] as Record<string, (...args: unknown[]) => Promise<unknown>>
+    await expect(api.importDroppedBackgrounds([{ name: 'stage.png' }])).rejects.toThrow()
+    expect(invokeRenderer).not.toHaveBeenCalled()
   })
 
   it('maps background library and FR3 actions to their declared IPC channels', async () => {

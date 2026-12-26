@@ -15,6 +15,20 @@ La crearea registrului:
 
 Baseline-ul descrie codul existent, nu criterii de acceptare pentru taskurile viitoare.
 
+## Corecție geometrie FR2 — 2026-12-26
+
+Evenimentele move/resize ale FR2 ascunse sunt ignorate la salvare, iar bounds-urile
+windowed se aplică după ieșirea din fullscreen. Testele focalizate Viewer au trecut
+45/45, TypeScript pentru aplicație și buildul Vite au trecut. Verificarea manuală
+pe Windows cu monitorul de emisie rămâne necesară. Statusul PV-016 rămâne în lucru.
+
+## Import Background prin drag-and-drop — 2026-12-26
+
+Galeria Sursă acceptă imagini și MP4 prin drag-and-drop, folosind validarea și
+copierea importului existent. Zona se evidențiază la survol fără text explicativ.
+Testele unitare și buildul Vite au trecut. Verificarea gestului în Electron pe
+desktop rămâne necesară.
+
 ## Istoric taskuri
 
 | Task | Status | Data | Rezultat și verificări |

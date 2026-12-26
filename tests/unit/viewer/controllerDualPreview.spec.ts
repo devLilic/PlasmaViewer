@@ -474,6 +474,56 @@ describe('viewer controller dual preview behavior', () => {
     expect(electron.windows[2].isVisible()).toBe(true)
   })
 
+  it('imports dropped files through the same background library and rejects invalid paths', async () => {
+    const state = await controller.importBackgroundFiles([sourceImage, backgroundImage])
+    expect(state.backgrounds.map(item => item.name)).toEqual(['onair', 'background'])
+    expect(state.fr3.selectedBackgroundId).toBe(state.backgrounds[0].id)
+    expect(JSON.parse(readFileSync(path.join(storageDir, 'viewer-settings.json'), 'utf8')).backgrounds).toHaveLength(2)
+    await expect(controller.importBackgroundFiles(['relative.png'])).rejects.toThrow()
+    await expect(controller.importBackgroundFiles([path.join(storageDir, 'missing.mp4')])).rejects.toThrow()
+    expect(controller.getState().backgrounds).toHaveLength(2)
+  })
+
+  it('does not replace saved windowed bounds with hidden native window geometry on restart', async () => {
+    const bounds = { x: 240, y: 130, width: 800, height: 450 }
+    writeFileSync(path.join(storageDir, 'viewer-settings.json'), JSON.stringify({
+      window: { displayId: '1', fullscreen: false, topmost: false, bounds, aspectMode: '16:9' },
+    }))
+    const { ViewerController } = await import('../../../electron/main/viewer/viewerController')
+    const restarted = new ViewerController()
+    await restarted.createWindows()
+    const output = electron.windows[4]
+    output.bounds = { x: 0, y: 0, width: 1280, height: 720 }
+    output.emit('resize')
+    output.emit('move')
+
+    expect(restarted.getState().window.bounds).toEqual(bounds)
+    expect(JSON.parse(readFileSync(path.join(storageDir, 'viewer-settings.json'), 'utf8')).window.bounds).toEqual(bounds)
+    await restarted.execute({ id: 'restart-show', version: 1, timestamp: new Date().toISOString(), type: 'show', payload: {
+      image: { imageId: 1, articleId: 2, title: 'Test', url: 'https://example.com/image.png', source: null }, transform: restarted.getState().transform,
+    } })
+    expect(output.getBounds()).toEqual(bounds)
+  })
+
+  it('restores saved windowed bounds only after leaving native fullscreen', async () => {
+    const bounds = { x: 240, y: 130, width: 800, height: 450 }
+    await controller.updateWindow({ displayId: '1', fullscreen: false, bounds, aspectMode: '16:9' })
+    await showOnAir()
+    await controller.updateWindow({ fullscreen: true })
+    const output = electron.windows[1]
+    const fullscreenWrites: unknown[] = []
+    output.setBounds.mockImplementation((next: typeof bounds) => {
+      if (output.isFullScreen()) fullscreenWrites.push(next)
+      else output.bounds = { ...next }
+    })
+    await controller.updateWindow({ fullscreen: false })
+
+    expect(fullscreenWrites).toEqual([])
+    expect(output.getBounds()).toEqual(bounds)
+    expect(controller.getState().window.bounds).toEqual(bounds)
+    expect(JSON.parse(readFileSync(path.join(storageDir, 'viewer-settings.json'), 'utf8')).window.bounds).toEqual(bounds)
+  })
+
   it('waits for Electron to finish a delayed fullscreen exit before reporting windowed mode', async () => {
     await showOnAir()
     const output = electron.windows[1]

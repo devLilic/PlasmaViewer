@@ -35,6 +35,7 @@ describe('ipc contracts', () => {
       'viewer:hide-output',
       'viewer:disconnect-outputs',
       'viewer:import-backgrounds',
+      'viewer:import-dropped-backgrounds',
       'viewer:rename-background',
       'viewer:remove-background',
       'viewer:select-background',

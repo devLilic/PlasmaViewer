@@ -90,6 +90,7 @@ function registerViewerIpc(controller: ViewerController) {
   ipcMain.handle(ipcInvokeChannels.viewerHideOutput, () => controller.hide())
   ipcMain.handle(ipcInvokeChannels.viewerDisconnectOutputs, () => controller.disconnectOutputs())
   ipcMain.handle(ipcInvokeChannels.viewerImportBackgrounds, () => controller.importBackgrounds())
+  ipcMain.handle(ipcInvokeChannels.viewerImportDroppedBackgrounds, (_event, payload: IpcInvokeContract[typeof ipcInvokeChannels.viewerImportDroppedBackgrounds]['request']) => controller.importBackgroundFiles(payload?.filePaths))
   ipcMain.handle(ipcInvokeChannels.viewerRenameBackground, (_event, payload: IpcInvokeContract[typeof ipcInvokeChannels.viewerRenameBackground]['request']) => controller.renameBackground(payload.id, payload.name))
   ipcMain.handle(ipcInvokeChannels.viewerRemoveBackground, (_event, payload: IpcInvokeContract[typeof ipcInvokeChannels.viewerRemoveBackground]['request']) => controller.removeBackground(payload.id))
   ipcMain.handle(ipcInvokeChannels.viewerSelectBackground, (_event, payload: IpcInvokeContract[typeof ipcInvokeChannels.viewerSelectBackground]['request']) => controller.selectBackground(payload.id))

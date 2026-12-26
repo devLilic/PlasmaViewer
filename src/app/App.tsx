@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getViewerKeyboardAdjustment, maxViewerPanForZoom, type ViewerBackground, type ViewerState, type ViewerTransform, type ViewerTransformDefaults } from '@/shared/viewer/contracts'
+import { isSupportedBackgroundFile } from '@/shared/viewer/backgroundFiles'
 import { isAutoUpdateEnabled } from '@/shared/auto-update/activation'
 import UpdateFeature from '@/features/update'
 import { useTranslation } from 'react-i18next'
@@ -107,6 +108,7 @@ function Control({ state, hidden, page, onNavigate }: { state: ViewerState; hidd
   const [notice, setNotice] = useState<string | null>(null)
   const [target, setTarget] = useState<'plasme' | 'background'>('background')
   const [inspectorTab, setInspectorTab] = useState<'source' | 'aspect'>('source')
+  const [draggingFiles, setDraggingFiles] = useState(false)
   const updateTransform = (patch: Partial<ViewerTransform>) => runAction(window.viewerApi.setTransform({ ...state.transform, ...patch }), setNotice)
   const updateFr3 = (patch: Partial<ViewerTransform>) => runAction(window.viewerApi.setFr3({ transform: { ...state.fr3.transform, ...patch } }), setNotice)
   const canDisplay = Boolean(state.activeImage)
@@ -117,6 +119,33 @@ function Control({ state, hidden, page, onNavigate }: { state: ViewerState; hidd
   const [keyboardAdjustEnabled, setKeyboardAdjustEnabled] = useState(false)
   const keyboardModeButtonRef = useRef<HTMLButtonElement>(null)
   const keyboardDialogCloseRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const preventFileNavigation = (event: globalThis.DragEvent) => {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
+    }
+    window.addEventListener('dragover', preventFileNavigation)
+    window.addEventListener('drop', preventFileNavigation)
+    return () => {
+      window.removeEventListener('dragover', preventFileNavigation)
+      window.removeEventListener('drop', preventFileNavigation)
+    }
+  }, [])
+
+  const importDroppedFiles = async (files: File[]) => {
+    const supported = files.filter(file => isSupportedBackgroundFile(file.name))
+    setNotice(null)
+    if (!supported.length) {
+      setNotice(t('viewer.fr3.dropInvalid', { defaultValue: 'Sunt permise doar imagini și clipuri MP4.' }))
+      return
+    }
+    try {
+      await window.viewerApi.importDroppedBackgrounds(supported)
+      if (supported.length !== files.length) setNotice(t('viewer.fr3.dropSkipped', { defaultValue: 'Fișierele nepermise au fost omise.' }))
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : t('viewer.fr3.dropInvalid', { defaultValue: 'Sunt permise doar imagini și clipuri MP4.' }))
+    }
+  }
 
   const closeKeyboardAdjust = useCallback(() => {
     setKeyboardAdjustEnabled(false)
@@ -216,7 +245,22 @@ function Control({ state, hidden, page, onNavigate }: { state: ViewerState; hidd
         </div>}
         <div className="inspector-content">
           <div className="gallery-pane" hidden={inspectorTab !== 'source' || target !== 'background'}>
-          <section className="gallery-card" aria-label="Fundaluri disponibile">
+          <section className={`gallery-card background-drop-zone ${draggingFiles ? 'is-dragging' : ''}`} aria-label="Fundaluri disponibile"
+            onDragOver={event => {
+              if (!event.dataTransfer.types.includes('Files')) return
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'copy'
+              setDraggingFiles(true)
+            }}
+            onDragLeave={event => {
+              if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDraggingFiles(false)
+            }}
+            onDrop={event => {
+              event.preventDefault()
+              setDraggingFiles(false)
+              const files = Array.from(event.dataTransfer.files)
+              if (files.length) void importDroppedFiles(files)
+            }}>
             <div className="gallery-heading gallery-actions-only"><button className="primary import-button" onClick={() => void runAction(window.viewerApi.importBackgrounds(), setNotice)}><UiIcon name="plus" /> {t('viewer.fr3.addFiles', { defaultValue: 'Adaugă fișiere' })}</button></div>
             <div className="background-gallery">
               {state.backgrounds.length === 0 && <p className="gallery-empty">{t('viewer.fr3.emptyGallery', { defaultValue: 'Adaugă imagini sau clipuri MP4 pentru Background.' })}</p>}

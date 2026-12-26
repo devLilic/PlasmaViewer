@@ -295,14 +295,21 @@ export class ViewerController {
     const options: OpenDialogOptions = {
       title: viewerMessage('importTitle'),
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: viewerMessage('backgroundFiles'), extensions: backgroundExtensions }],
+      filters: [{ name: viewerMessage('backgroundFiles'), extensions: [...backgroundExtensions] }],
     }
     const result = this.controlWindow
       ? await dialog.showOpenDialog(this.controlWindow, options)
       : await dialog.showOpenDialog(options)
     if (result.canceled || !result.filePaths[0]) return this.getState()
 
-    const imported = await this.backgrounds.importFiles(result.filePaths)
+    return this.importBackgroundFiles(result.filePaths)
+  }
+
+  async importBackgroundFiles(filePaths: string[]) {
+    if (!Array.isArray(filePaths) || !filePaths.length || !filePaths.every(filePath => typeof filePath === 'string' && path.isAbsolute(filePath))) {
+      throw new Error(viewerMessage('invalidBackgroundFile'))
+    }
+    const imported = await this.backgrounds.importFiles(filePaths)
     this.state.backgrounds = this.backgrounds.describe()
     this.state.fr3.selectedBackgroundId = imported[0]?.id ?? this.state.fr3.selectedBackgroundId
     this.state.error = null
@@ -551,9 +558,8 @@ export class ViewerController {
 
       const bounds = normalizeViewerWindowBounds(settings.bounds, display.bounds, settings.aspectMode, changedDimension)
       if (this.outputWindow.isFullScreen()) {
-        // Preserve the saved normal bounds before leaving fullscreen, then apply
-        // them again after Electron completes its native fullscreen transition.
-        this.outputWindow.setBounds(bounds)
+        // Native fullscreen can ignore or reinterpret bounds. Restore the saved
+        // windowed rectangle only after Electron has left fullscreen.
         await leaveFullScreen(this.outputWindow)
         await nextWindowTick()
       }
@@ -566,7 +572,9 @@ export class ViewerController {
   }
 
   private rememberOutputBounds() {
-    if (!this.outputWindow || this.applyingWindowSettings || this.state.window.fullscreen || this.outputWindow.isFullScreen()) return
+    // Hidden windows can emit move/resize during creation or native transitions.
+    // Their temporary geometry must never replace the saved windowed rectangle.
+    if (!this.outputWindow || !this.state.visible || this.applyingWindowSettings || this.state.window.fullscreen || this.outputWindow.isFullScreen()) return
     const rawBounds = this.outputWindow.getBounds()
     const changedDimension = this.state.window.bounds && rawBounds.width === this.state.window.bounds.width && rawBounds.height !== this.state.window.bounds.height
       ? 'height'

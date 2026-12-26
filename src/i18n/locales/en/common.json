@@ -44,6 +44,8 @@
   "viewer.fr3.gallery": "Background local gallery",
   "viewer.fr3.galleryHint": "Selecting an image changes only the preview.",
   "viewer.fr3.addFiles": "Add files",
+  "viewer.fr3.dropInvalid": "Only images and MP4 videos are supported.",
+  "viewer.fr3.dropSkipped": "Unsupported files were skipped.",
   "viewer.fr3.emptyGallery": "Add images or MP4 videos for Background.",
   "viewer.fr3.unavailable": "Missing",
   "viewer.fr3.selectBackground": "Select {{name}} for preview",

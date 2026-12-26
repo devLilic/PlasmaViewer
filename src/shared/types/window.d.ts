@@ -77,6 +77,7 @@ declare global {
       hideOutput: () => Promise<ViewerState>
       disconnectOutputs: () => Promise<ViewerState>
       importBackgrounds: () => Promise<ViewerState>
+      importDroppedBackgrounds: (files: File[]) => Promise<ViewerState>
       renameBackground: (id: string, name: string) => Promise<ViewerState>
       removeBackground: (id: string) => Promise<ViewerState>
       selectBackground: (id: string) => Promise<ViewerState>

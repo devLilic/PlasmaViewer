@@ -44,6 +44,8 @@
   "viewer.fr3.gallery": "Galerie locală Background",
   "viewer.fr3.galleryHint": "Selectarea schimbă doar previzualizarea.",
   "viewer.fr3.addFiles": "Adaugă fișiere",
+  "viewer.fr3.dropInvalid": "Sunt permise doar imagini și clipuri MP4.",
+  "viewer.fr3.dropSkipped": "Fișierele nepermise au fost omise.",
   "viewer.fr3.emptyGallery": "Adaugă imagini sau clipuri MP4 pentru Background.",
   "viewer.fr3.unavailable": "Lipsă",
   "viewer.fr3.selectBackground": "Selectează {{name}} pentru previzualizare",

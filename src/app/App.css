@@ -389,6 +389,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   container-type: inline-size;
 }
 .gallery-heading { flex: 0 0 auto; }
+.background-drop-zone { outline: 1px dashed transparent; outline-offset: -5px; transition: outline-color 120ms, background-color 120ms; }
+.background-drop-zone.is-dragging { outline: 2px dashed #72b6ff; background-color: #172e48; }
 .background-gallery {
   display: grid;
   flex: 0 1 auto;

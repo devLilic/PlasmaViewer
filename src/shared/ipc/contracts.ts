@@ -41,6 +41,7 @@ export const ipcInvokeChannels = {
   viewerHideOutput: 'viewer:hide-output',
   viewerDisconnectOutputs: 'viewer:disconnect-outputs',
   viewerImportBackgrounds: 'viewer:import-backgrounds',
+  viewerImportDroppedBackgrounds: 'viewer:import-dropped-backgrounds',
   viewerRenameBackground: 'viewer:rename-background',
   viewerRemoveBackground: 'viewer:remove-background',
   viewerSelectBackground: 'viewer:select-background',
@@ -204,6 +205,7 @@ export interface IpcInvokeContract {
   [ipcInvokeChannels.viewerHideOutput]: { request: void; response: ViewerState }
   [ipcInvokeChannels.viewerDisconnectOutputs]: { request: void; response: ViewerState }
   [ipcInvokeChannels.viewerImportBackgrounds]: { request: void; response: ViewerState }
+  [ipcInvokeChannels.viewerImportDroppedBackgrounds]: { request: { filePaths: string[] }; response: ViewerState }
   [ipcInvokeChannels.viewerRenameBackground]: { request: { id: string; name: string }; response: ViewerState }
   [ipcInvokeChannels.viewerRemoveBackground]: { request: { id: string }; response: ViewerState }
   [ipcInvokeChannels.viewerSelectBackground]: { request: { id: string }; response: ViewerState }

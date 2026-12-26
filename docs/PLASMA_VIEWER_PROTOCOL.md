@@ -94,7 +94,10 @@ Settings contains the shared output monitor and persistent relative z-index
 controls.
 
 The **Adaugă fișiere** dialog in **Background** accepts images and MP4 clips together. Viewer
-copies both into its managed gallery and persists entries across restarts.
+also accepts files dropped onto the Sursă gallery. The drop area highlights while
+files are over it and has no explanatory caption. Unsupported extensions are
+skipped with a notice. Both methods use native validation and copy files into
+the managed gallery, with entries persisted across restarts.
 Selecting an MP4 plays a muted loop in the preview. **Afișează** becomes available
 after the preview decodes its first frame. On FR3 the clip starts from the
 beginning, loops without sound and uses the same transform as an image.
@@ -158,7 +161,9 @@ FR2 window settings persist, including its selected display, fullscreen,
 topmost, bounds and `free` or `16:9` aspect mode. With `16:9` selected, main
 normalizes windowed FR2 bounds after resizes and bounds changes, preserving the
 edited width (or deriving it from an edited height) and clamping to the display
-work area. Fullscreen does not overwrite the saved windowed bounds. FR3 always
+work area. Hidden FR2 move/resize events do not overwrite the saved windowed
+bounds during startup. When leaving fullscreen, main restores the saved windowed
+rectangle after the native fullscreen exit. FR3 always
 uses fullscreen geometry on the common selected display and is kept at the
 Windows `screen-saver` topmost level, above the taskbar and ordinary windows.
 FR2 uses the same level when its saved topmost toggle is on. When both outputs

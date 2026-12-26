@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { ipcEventChannels, ipcInvokeChannels } from '../../../src/shared/ipc/contracts'
 import type { ViewerFr3Update, ViewerOutputOrder, ViewerState, ViewerTransform, ViewerTransformDefaults, ViewerWindowUpdate } from '../../../src/shared/viewer/contracts'
 
@@ -16,6 +16,11 @@ export function exposeViewerApi() {
     hideOutput: () => ipcRenderer.invoke(ipcInvokeChannels.viewerHideOutput) as Promise<ViewerState>,
     disconnectOutputs: () => ipcRenderer.invoke(ipcInvokeChannels.viewerDisconnectOutputs) as Promise<ViewerState>,
     importBackgrounds: () => ipcRenderer.invoke(ipcInvokeChannels.viewerImportBackgrounds) as Promise<ViewerState>,
+    importDroppedBackgrounds: (files: File[]) => {
+      const filePaths = files.map(file => webUtils.getPathForFile(file))
+      if (filePaths.some(filePath => !filePath)) return Promise.reject(new Error('Fișierul trebuie tras din sistemul de fișiere.'))
+      return ipcRenderer.invoke(ipcInvokeChannels.viewerImportDroppedBackgrounds, { filePaths }) as Promise<ViewerState>
+    },
     renameBackground: (id: string, name: string) => ipcRenderer.invoke(ipcInvokeChannels.viewerRenameBackground, { id, name }) as Promise<ViewerState>,
     removeBackground: (id: string) => ipcRenderer.invoke(ipcInvokeChannels.viewerRemoveBackground, { id }) as Promise<ViewerState>,
     selectBackground: (id: string) => ipcRenderer.invoke(ipcInvokeChannels.viewerSelectBackground, { id }) as Promise<ViewerState>,

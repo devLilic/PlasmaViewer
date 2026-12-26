@@ -1,4 +1,5 @@
 import path from 'node:path'
+export { backgroundExtensions } from '../../../src/shared/viewer/backgroundFiles'
 
 const imageTypes: Record<string, string> = {
   '.bmp': 'image/bmp',
@@ -8,8 +9,6 @@ const imageTypes: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
 }
-
-export const backgroundExtensions = [...Object.keys(imageTypes).map(extension => extension.slice(1)), 'mp4']
 
 export function getBackgroundFormat(filePath: string) {
   const extension = path.extname(filePath).toLowerCase()

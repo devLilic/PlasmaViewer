@@ -44,6 +44,8 @@
   "viewer.fr3.gallery": "Локальная галерея Background",
   "viewer.fr3.galleryHint": "Выбор изображения меняет только предпросмотр.",
   "viewer.fr3.addFiles": "Добавить файлы",
+  "viewer.fr3.dropInvalid": "Поддерживаются только изображения и видео MP4.",
+  "viewer.fr3.dropSkipped": "Неподдерживаемые файлы пропущены.",
   "viewer.fr3.emptyGallery": "Добавьте изображения или видео MP4 для Background.",
   "viewer.fr3.unavailable": "Отсутствует",
   "viewer.fr3.selectBackground": "Выбрать {{name}} для предпросмотра",
